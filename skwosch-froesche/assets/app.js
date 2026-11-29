@@ -82,7 +82,60 @@ function applyFormLinks(forms = {}) {
   }
 }
 
-function renderNews(news = []) {  const target = $("#news-list");
+function initNavSpy() {
+  const header = $(".site-header");
+  const items = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'))
+    .map((link) => {
+      const section = document.getElementById(link.getAttribute("href").slice(1));
+      return section ? { link, section } : null;
+    })
+    .filter(Boolean);
+
+  if (items.length === 0) return;
+
+  const setActive = (activeLink) => {
+    for (const { link } of items) {
+      if (link === activeLink) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const scrollPadding = Number.parseFloat(
+      getComputedStyle(document.documentElement).scrollPaddingTop,
+    ) || 0;
+    const offset = scrollPadding > 0 ? scrollPadding + 1 : (header?.offsetHeight ?? 0) + 16;
+    let active = null;
+
+    for (const item of items) {
+      if (item.section.getBoundingClientRect().top <= offset) active = item;
+    }
+
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+      active = items[items.length - 1];
+    }
+
+    setActive(active?.link ?? items[0].link);
+  };
+
+  const requestUpdate = () => {
+    if (frame === 0) frame = window.requestAnimationFrame(update);
+  };
+
+  for (const { link } of items) {
+    link.addEventListener("click", () => setActive(link));
+  }
+
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", requestUpdate);
+  window.addEventListener("load", requestUpdate);
+  requestUpdate();
+}
+
+function renderNews(news = []) {
+  const target = $("#news-list");
   if (!target) return;
   if (!Array.isArray(news) || news.length === 0) {
     target.innerHTML = `<p class="empty">Aktuell keine Neuigkeiten.</p>`;
@@ -334,6 +387,8 @@ async function main() {
   renderLeague(league);
   renderBox(box);
 }
+
+initNavSpy();
 
 main().catch((error) => {
   console.error(error);
