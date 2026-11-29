@@ -194,18 +194,14 @@ function renderTeamCard(team) {
   const next = (team.matches ?? [])
     .filter((match) => !match.played && !match.status && match.date >= todayIso())
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  const last = (team.matches ?? [])
+  const lastPlayed = (team.matches ?? [])
     .filter((match) => match.played)
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
 
   const nextIsHome = next ? isHomeMatch(next) : false;
   const nextHtml = next
-    ? `<p class="next${nextIsHome ? " is-home" : ""}"${nextIsHome ? ' title="Heimspiel"' : ""}><span>Nächster Spieltag</span>${formatDate(next.date)}${next.time ? `, ${escapeHtml(next.time)} Uhr` : ""}<br>${escapeHtml(next.home)} – ${escapeHtml(next.away)}</p>`
+    ? `<p class="next${nextIsHome ? " is-home" : ""}"${nextIsHome ? ' title="Heimspiel"' : ""}><span>Nächster Spieltag</span><strong>${formatDate(next.date)}${next.time ? `, ${escapeHtml(next.time)} Uhr` : ""}</strong><br>${escapeHtml(next.home)} – ${escapeHtml(next.away)}</p>`
     : `<p class="next"><span>Nächster Spieltag</span>Kein weiterer Termin veröffentlicht.</p>`;
-
-  const lastHtml = last
-    ? `<p class="next"><span>Letztes Ergebnis</span>${formatDate(last.date)}<br>${escapeHtml(last.home)} ${escapeHtml(last.homePoints)}:${escapeHtml(last.awayPoints)} ${escapeHtml(last.away)}</p>`
-    : `<p class="next"><span>Letztes Ergebnis</span>Noch kein Ergebnis eingetragen.</p>`;
 
   const standings = (team.standings ?? []).length
     ? `<details><summary>Tabelle ansehen</summary><div class="table-scroll">${standingsTable(team.standings, team.name)}</div></details>`
@@ -219,12 +215,11 @@ function renderTeamCard(team) {
       </div>
       ${position}
     </header>
-    ${lastHtml}
     ${nextHtml}
     <div class="card-links">
       ${externalLink(team.leagueUrl, "Tabelle")}
       ${externalLink(team.teamUrl, "Spielplan")}
-      ${last?.reportUrl ? externalLink(last.reportUrl, "Spielbericht") : ""}
+      ${lastPlayed?.reportUrl ? externalLink(lastPlayed.reportUrl, "Spielbericht") : ""}
     </div>
     ${standings}
   </article>`;
@@ -239,8 +234,9 @@ function matchRows(matches, options = {}) {
           ? escapeHtml(match.status)
           : "–";
       const home = options.highlightHome && isHomeMatch(match);
+      const date = formatShortDate(match.date);
       return `<tr${home ? ' class="is-home" title="Heimspiel"' : ""}>
-        <td>${formatShortDate(match.date)}${match.time ? `<br><small>${escapeHtml(match.time)}</small>` : ""}</td>
+        <td>${options.boldDate ? `<strong>${date}</strong>` : date}${match.time ? `<br><small>${escapeHtml(match.time)}</small>` : ""}</td>
         <td><span class="opponent">${escapeHtml(match.home)}</span><br><span class="opponent">${escapeHtml(match.away)}</span></td>
         <td class="num">${score}</td>
         <td>${match.played || match.status ? resultBadge(match) : ""}</td>
@@ -306,6 +302,7 @@ function renderLeague(league) {
     label: "Kommende Spieltage",
     empty: "Keine weiteren Spieltermine veröffentlicht.",
     highlightHome: true,
+    boldDate: true,
   });
   renderMatchTable(resultsTarget, results, {
     label: "Letzte Ergebnisse",
