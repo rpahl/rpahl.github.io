@@ -167,6 +167,23 @@ p {
   color: var(--white);
 }
 
+.banner {
+  background: var(--green-900);
+  border-bottom: 1px solid rgb(15 61 36 / 18%);
+  line-height: 0;
+  overflow: hidden;
+}
+
+.banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 88px;
+  max-height: 180px;
+  object-fit: cover;
+  object-position: center;
+}
+
 .hero {
   background:
     radial-gradient(circle at 85% 20%, rgb(255 255 255 / 12%) 0 180px, transparent 181px),
