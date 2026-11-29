@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skwosch-Frösche Marburg e.V. – Squash in Marburg</title>
+  <meta name="description" content="Skwosch-Frösche Marburg e.V.: Squash seit 1984. Aktuelle Spieltermine, Ergebnisse, Tabellen, Box League, Vereinsinformationen und Kontakt.">
+  <meta name="theme-color" content="#14532d">
+  <link rel="canonical" href="https://rpahl.github.io/skwosch-froesche/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Skwosch-Frösche Marburg e.V.">
+  <meta property="og:description" content="Squash in Marburg seit 1984: Liga-Termine, Ergebnisse, Tabellen und Box League.">
+  <meta property="og:url" content="https://rpahl.github.io/skwosch-froesche/">
+  <link rel="icon" href="img/icon.png" type="image/png">
+  <link rel="stylesheet" href="assets/style.css">
+  <noscript><style>.loading { display: none; }</style></noscript>
+  <script src="assets/app.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SportsClub",
+      "name": "Skwosch-Frösche Marburg e.V.",
+      "url": "https://rpahl.github.io/skwosch-froesche/",
+      "email": "skwosch.froesche.ev@gmail.com",
+      "foundingDate": "1984-04-29",
+      "sport": "Squash",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Willy-Mock-Straße 2",
+        "postalCode": "35037",
+        "addressLocality": "Marburg",
+        "addressCountry": "DE"
+      },
+      "sameAs": [
+        "https://de.wikipedia.org/wiki/Skwosch-Fr%C3%B6sche_Marburg",
+        "https://www.instagram.com/skwoschfroesche_mr/",
+        "https://www.squash-liga.com/skwosch-froesche-marburg/kader.html"
+      ]
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Startseite Skwosch-Frösche Marburg">
+        <img src="img/icon.png" alt="" width="48" height="48">
+        <span class="brand-text">
+          <strong>Skwosch-Frösche</strong>
+          <small>Marburg e.V.</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="#aktuelles">Aktuelles</a>
+        <a href="#liga">Liga</a>
+        <a href="#boxleague">Box League</a>
+        <a href="#verein">Verein</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="wrap no-script">
+      <p>Für die automatisch aktualisierten Tabellen und Ergebnisse wird JavaScript benötigt. Die Daten findest du auch direkt bei <a href="https://www.squash-liga.com/skwosch-froesche-marburg/kader.html" rel="noopener">Squash-Liga</a> und <a href="https://app.squashlevels.com/box?boxid=6952" rel="noopener">SquashLevels</a>.</p>
+    </div>
+  </noscript>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Squash in Marburg · seit 1984</p>
+          <h1>Skwosch-Frösche Marburg</h1>
+          <p class="lead">Drei Mannschaften im hessischen Ligabetrieb, eine lebendige Box League und Squash für alle, die in Marburg den Schläger schwingen wollen.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#kontakt">Probetraining anfragen</a>
+            <a class="button button-ghost" href="#boxleague">Zur Box League</a>
+          </div>
+        </div>
+        <div class="hero-logo">
+          <img src="img/logo.png" alt="Logo der Skwosch-Frösche Marburg: ein grüner Frosch mit Squaschläger" width="240" height="384">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aktuelles">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Aktuelles</p>
+            <h2>Was gerade läuft</h2>
+          </div>
+          <p class="section-note">Neuigkeiten aus Verein, Liga und Box League.</p>
+        </div>
+        <div id="news-list" class="news-grid" aria-live="polite">
+          <p class="loading">Neuigkeiten werden geladen …</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="liga">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ligabetrieb</p>
+            <h2>Mannschaften, Termine &amp; Ergebnisse</h2>
+          </div>
+          <p class="section-note">Automatisch aktualisiert aus den Mannschaftsseiten von <a href="https://www.squash-liga.com/hessen/" rel="noopener">squash-liga.com/hessen</a>.</p>
+        </div>
+
+        <div id="teams" class="team-grid" aria-live="polite">
+          <p class="loading">Mannschaften werden geladen …</p>
+        </div>
+
+        <div class="table-grid">
+          <article class="panel">
+            <h3>Kommende Spieltage</h3>
+            <div id="fixtures-upcoming" class="table-scroll" aria-live="polite">
+              <p class="loading">Termine werden geladen …</p>
+            </div>
+          </article>
+          <article class="panel">
+            <h3>Letzte Ergebnisse</h3>
+            <div id="fixtures-results" class="table-scroll" aria-live="polite">
+              <p class="loading">Ergebnisse werden geladen …</p>
+            </div>
+          </article>
+        </div>
+
+        <p class="updated" id="league-updated"></p>
+      </div>
+    </section>
+
+    <section class="section" id="boxleague">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Vereinsintern</p>
+            <h2>Box League</h2>
+          </div>
+          <p class="section-note">Aktuelle Boxen und Ergebnisse direkt von <a href="https://app.squashlevels.com/box?boxid=6952" rel="noopener">SquashLevels</a>.</p>
+        </div>
+
+        <div class="box-intro">
+          <div>
+            <p id="box-meta" class="box-meta">Zyklusdaten werden geladen …</p>
+            <p>Die Box League ist unser vereinsinterner Spielbetrieb. In Boxen zu je vier bis sechs Spielerinnen und Spielern spielt über mehrere Runden jede gegen jede. Die Partien werden per E-Mail angekündigt, die Ergebnisse tragt ihr bei SquashLevels ein.</p>
+          </div>
+          <ul class="rules">
+            <li>Best of 5 Sätze.</li>
+            <li>Pro Runde eine Partie – die Paarung kommt per E-Mail.</li>
+            <li>Ergebnisse direkt bei SquashLevels eintragen.</li>
+            <li>Bei Verhinderung einfach auf die Ankündigung antworten.</li>
+          </ul>
+        </div>
+
+        <div id="box-groups" class="box-grid" aria-live="polite">
+          <p class="loading">Boxen werden geladen …</p>
+        </div>
+
+        <p class="updated" id="box-updated"></p>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="verein">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Der Verein</p>
+            <h2>Skwosch-Frösche Marburg e.V.</h2>
+          </div>
+          <p class="section-note"><a href="https://de.wikipedia.org/wiki/Skwosch-Fr%C3%B6sche_Marburg" rel="noopener">Vereinsgeschichte auf Wikipedia</a></p>
+        </div>
+
+        <div class="verein-grid">
+          <div class="verein-copy">
+            <p>Die Skwosch-Frösche wurden am 29. April 1984 gegründet. Der Name geht auf den Werbeslogan „Sei kein Frosch, spiele Squash!“ zurück. Seitdem gehört der Verein zur Marburger Squash-Szene – mit Jahren in der 1. und 2. Bundesliga, Aufstiegen im Herrenbereich und einer starken Basis im Breitensport.</p>
+            <p>Heute trainieren und spielen wir in der MOVE-Sportwelt Marburg. Drei Herrenmannschaften gehen in der Saison 2026/27 in der Landesliga Nord, der Bezirksliga Nord und der Kreisliga an den Start. Dazu kommt die vereinsinterne Box League für alle, die regelmäßig Matches spielen möchten.</p>
+            <p>Ob Wiedereinsteiger, ambitionierte Freizeitspielerin oder Jugendlicher: Wer in Marburg Squash spielen möchte, ist bei uns willkommen.</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Gegründet</dt>
+              <dd>29. April 1984</dd>
+            </div>
+            <div>
+              <dt>Spielort</dt>
+              <dd>MOVE-Sportwelt<br>Willy-Mock-Straße 2<br>35037 Marburg</dd>
+            </div>
+            <div>
+              <dt>Mannschaften</dt>
+              <dd>Landesliga Nord<br>Bezirksliga Nord<br>Kreisliga</dd>
+            </div>
+            <div>
+              <dt>Box League</dt>
+              <dd>Drei Boxen im aktuellen Zyklus</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="kontakt">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Mitmachen</p>
+            <h2>Kontakt &amp; Mitgliedschaft</h2>
+          </div>
+          <p class="section-note">Am schnellsten per E-Mail. Formulare aus der Vereinsverwaltung können hier direkt verlinkt werden.</p>
+        </div>
+
+        <div class="contact-grid">
+          <article class="contact-card">
+            <h3>Probetraining</h3>
+            <p>Lust auf ein unverbindliches Probetraining? Schreib uns kurz, welche Vorkenntnisse du hast und wann du Zeit hast.</p>
+            <a class="button button-primary" data-form="trial" href="mailto:skwosch.froesche.ev@gmail.com?subject=Probetraining%20Skwosch-Fr%C3%B6sche">Probetraining anfragen</a>
+          </article>
+          <article class="contact-card">
+            <h3>Mitglied werden</h3>
+            <p>Du möchtest regelmäßig spielen und Teil des Vereins werden? Wir schicken dir die Mitgliedsunterlagen und alle Infos zu Beiträgen und Trainingszeiten.</p>
+            <a class="button button-secondary" data-form="membership" href="mailto:skwosch.froesche.ev@gmail.com?subject=Mitgliedschaft%20Skwosch-Fr%C3%B6sche">Mitgliedschaft anfragen</a>
+          </article>
+          <article class="contact-card">
+            <h3>Kontakt</h3>
+            <p>Fragen zu Ligabetrieb, Box League, Turnieren oder Kooperationen? Direkt an die Vereinsorganisation.</p>
+            <a class="button button-secondary" data-form="contact" href="mailto:skwosch.froesche.ev@gmail.com?subject=Kontakt%20Skwosch-Fr%C3%B6sche">E-Mail schreiben</a>
+          </article>
+        </div>
+
+        <div class="link-row">
+          <a href="https://www.instagram.com/skwoschfroesche_mr/" rel="noopener">Instagram</a>
+          <a href="https://de.wikipedia.org/wiki/Skwosch-Fr%C3%B6sche_Marburg" rel="noopener">Wikipedia</a>
+          <a href="https://www.squash-liga.com/skwosch-froesche-marburg/kader.html" rel="noopener">Squash-Liga</a>
+          <a href="../vm/">Turnierarchiv</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© Skwosch-Frösche Marburg e.V. · <a href="mailto:skwosch.froesche.ev@gmail.com">skwosch.froesche.ev@gmail.com</a></p>
+      <p>Daten: <a href="https://www.squash-liga.com/hessen/" rel="noopener">squash-liga.com</a> · <a href="https://www.squashlevels.com/" rel="noopener">SquashLevels</a>. Impressum und Datenschutz werden ergänzt.</p>
+    </div>
+  </footer>
+</body>
+</html>

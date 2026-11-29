@@ -1,0 +1,342 @@
+"use strict";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const DATA_PATHS = {
+  site: "data/site.json",
+  league: "data/league.json",
+  box: "data/boxleague.json",
+};
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+  if (!match) return escapeHtml(iso);
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
+function formatShortDate(iso) {
+  if (!iso) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+  if (!match) return escapeHtml(iso);
+  return `${match[3]}.${match[2]}.`;
+}
+
+function todayIso() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
+
+function timestamp(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("de-DE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Berlin",
+  }).format(date);
+}
+
+async function loadJson(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.warn(`Could not load ${path}:`, error.message);
+    return null;
+  }
+}
+
+function externalLink(url, label, className = "") {
+  const safeUrl = escapeHtml(url);
+  const safeLabel = escapeHtml(label);
+  return `<a class="${className}" href="${safeUrl}" rel="noopener">${safeLabel}</a>`;
+}
+
+function applyFormLinks(forms = {}) {
+  for (const [key, url] of Object.entries(forms)) {
+    if (!url) continue;
+    document.querySelectorAll(`[data-form="${CSS.escape(key)}"]`).forEach((link) => {
+      link.href = url;
+      if (!/^mailto:/i.test(url)) {
+        link.rel = "noopener";
+        link.target = "_blank";
+      }
+    });
+  }
+}
+
+function renderNews(news = []) {  const target = $("#news-list");
+  if (!target) return;
+  if (!Array.isArray(news) || news.length === 0) {
+    target.innerHTML = `<p class="empty">Aktuell keine Neuigkeiten.</p>`;
+    return;
+  }
+  target.innerHTML = news
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map(
+      (item) => `<article class="news-card">
+        <time datetime="${escapeHtml(item.date)}">${formatDate(item.date)}</time>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.text)}</p>
+        ${item.url ? externalLink(item.url, "Mehr erfahren →") : ""}
+      </article>`,
+    )
+    .join("");
+}
+
+function standingsTable(rows, ownName) {
+  const body = rows
+    .map((row) => {
+      const own = ownName && row.team === ownName;
+      return `<tr${own ? ' class="own-row"' : ""}>
+        <td class="num">${escapeHtml(row.pos)}</td>
+        <td>${escapeHtml(row.team)}</td>
+        <td class="num">${escapeHtml(row.played)}</td>
+        <td class="num">${escapeHtml(row.points)}</td>
+        <td class="num">${escapeHtml(row.sets)}</td>
+      </tr>`;
+    })
+    .join("");
+  return `<table aria-label="Tabelle">
+    <thead><tr><th class="num">#</th><th>Mannschaft</th><th class="num">Sp.</th><th class="num">Pkt.</th><th class="num">Sätze</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+function resultBadge(match) {
+  if (match.status) return `<span class="badge badge-open">${escapeHtml(match.status)}</span>`;
+  if (!match.played) return `<span class="badge badge-open">offen</span>`;
+  if (match.result === "won") return `<span class="badge badge-win">Sieg</span>`;
+  if (match.result === "lost") return `<span class="badge badge-loss">Niederlage</span>`;
+  return `<span class="badge badge-draw">Remis</span>`;
+}
+
+function renderTeamCard(team) {
+  const ownRow = (team.standings ?? []).find((row) => row.own);
+  const position = ownRow ? `<span class="position" title="Tabellenplatz">${escapeHtml(ownRow.pos)}.</span>` : "";
+  const next = (team.matches ?? [])
+    .filter((match) => !match.played && !match.status && match.date >= todayIso())
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  const last = (team.matches ?? [])
+    .filter((match) => match.played)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+
+  const nextHtml = next
+    ? `<p class="next"><span>Nächster Spieltag</span>${formatDate(next.date)}${next.time ? `, ${escapeHtml(next.time)} Uhr` : ""}<br>${escapeHtml(next.home)} – ${escapeHtml(next.away)}</p>`
+    : `<p class="next"><span>Nächster Spieltag</span>Kein weiterer Termin veröffentlicht.</p>`;
+
+  const lastHtml = last
+    ? `<p class="next"><span>Letztes Ergebnis</span>${formatDate(last.date)}<br>${escapeHtml(last.home)} ${escapeHtml(last.homePoints)}:${escapeHtml(last.awayPoints)} ${escapeHtml(last.away)}</p>`
+    : `<p class="next"><span>Letztes Ergebnis</span>Noch kein Ergebnis eingetragen.</p>`;
+
+  const standings = (team.standings ?? []).length
+    ? `<details><summary>Tabelle ansehen</summary><div class="table-scroll">${standingsTable(team.standings, team.name)}</div></details>`
+    : "";
+
+  return `<article class="team-card">
+    <header>
+      <div>
+        <h3>${escapeHtml(team.name)}</h3>
+        <p class="league">${escapeHtml(team.league)}</p>
+      </div>
+      ${position}
+    </header>
+    ${lastHtml}
+    ${nextHtml}
+    <div class="card-links">
+      ${externalLink(team.leagueUrl, "Tabelle")}
+      ${externalLink(team.teamUrl, "Spielplan")}
+      ${last?.reportUrl ? externalLink(last.reportUrl, "Spielbericht") : ""}
+    </div>
+    ${standings}
+  </article>`;
+}
+
+function matchRows(matches) {
+  return matches
+    .map((match) => {
+      const score = match.played
+        ? `${escapeHtml(match.homePoints)}:${escapeHtml(match.awayPoints)}`
+        : match.status
+          ? escapeHtml(match.status)
+          : "–";
+      return `<tr>
+        <td>${formatShortDate(match.date)}${match.time ? `<br><small>${escapeHtml(match.time)}</small>` : ""}</td>
+        <td><span class="opponent">${escapeHtml(match.home)}</span><br><span class="opponent">${escapeHtml(match.away)}</span></td>
+        <td class="num">${score}</td>
+        <td>${match.played || match.status ? resultBadge(match) : ""}</td>
+        <td>${match.reportUrl ? externalLink(match.reportUrl, "Bericht") : ""}</td>
+      </tr>`;
+    })
+    .join("");
+}
+
+function renderMatchTable(target, matches, options) {
+  if (!target) return;
+  if (!matches.length) {
+    target.innerHTML = `<p class="empty">${options.empty}</p>`;
+    return;
+  }
+  target.innerHTML = `<table aria-label="${escapeHtml(options.label)}">
+    <thead><tr><th>Datum</th><th>Begegnung</th><th class="num">Erg.</th><th></th><th></th></tr></thead>
+    <tbody>${matchRows(matches)}</tbody>
+  </table>`;
+}
+
+function renderLeague(league) {
+  const teamTarget = $("#teams");
+  const upcomingTarget = $("#fixtures-upcoming");
+  const resultsTarget = $("#fixtures-results");
+  const updatedTarget = $("#league-updated");
+
+  if (!league || !Array.isArray(league.teams) || league.teams.length === 0) {
+    if (teamTarget) {
+      teamTarget.innerHTML = `<p class="empty">Mannschaftsdaten sind derzeit nicht verfügbar. Direkt zu ${externalLink("https://www.squash-liga.com/skwosch-froesche-marburg/kader.html", "Squash-Liga")}.</p>`;
+    }
+    if (upcomingTarget) upcomingTarget.innerHTML = `<p class="empty">Termine derzeit nicht verfügbar.</p>`;
+    if (resultsTarget) resultsTarget.innerHTML = `<p class="empty">Ergebnisse derzeit nicht verfügbar.</p>`;
+    return;
+  }
+
+  if (teamTarget) {
+    teamTarget.innerHTML = league.teams.map(renderTeamCard).join("");
+  }
+
+  const allMatches = [];
+  const seen = new Set();
+  for (const team of league.teams) {
+    for (const match of team.matches ?? []) {
+      const key = `${match.date}|${match.home}|${match.away}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      allMatches.push(match);
+    }
+  }
+
+  const today = todayIso();
+  const upcoming = allMatches
+    .filter((match) => !match.played && match.date >= today)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .slice(0, 8);
+  const results = allMatches
+    .filter((match) => match.played)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 8);
+
+  renderMatchTable(upcomingTarget, upcoming, {
+    label: "Kommende Spieltage",
+    empty: "Keine weiteren Spieltermine veröffentlicht.",
+  });
+  renderMatchTable(resultsTarget, results, {
+    label: "Letzte Ergebnisse",
+    empty: "Noch keine Ergebnisse eingetragen.",
+  });
+
+  if (updatedTarget) {
+    updatedTarget.textContent = league.updatedAt ? `Stand: ${timestamp(league.updatedAt)} Uhr` : "";
+  }
+}
+
+function boxStandingsTable(rows) {
+  const body = rows
+    .map(
+      (row, index) => `<tr>
+        <td class="num">${index + 1}</td>
+        <td>${escapeHtml(row.name)}</td>
+        <td class="num">${escapeHtml(row.played)}</td>
+        <td class="num">${escapeHtml(row.setsWon)}:${escapeHtml(row.setsLost)}</td>
+        <td class="num">${escapeHtml(row.points)}</td>
+      </tr>`,
+    )
+    .join("");
+  return `<table aria-label="Box-Tabelle">
+    <thead><tr><th class="num">#</th><th>Spieler:in</th><th class="num">Sp.</th><th class="num">Sätze</th><th class="num">Pkt.</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+function boxResults(matches) {
+  if (!matches.length) return `<p class="empty">Noch keine Ergebnisse eingetragen.</p>`;
+  return `<ul class="box-results">${matches
+    .map(
+      (match) =>
+        `<li>${escapeHtml(match.home)} <strong>${escapeHtml(match.homeSets)}:${escapeHtml(match.awaySets)}</strong> ${escapeHtml(match.away)}</li>`,
+    )
+    .join("")}</ul>`;
+}
+
+function renderBox(box) {
+  const metaTarget = $("#box-meta");
+  const groupTarget = $("#box-groups");
+  const updatedTarget = $("#box-updated");
+
+  if (!box || !box.box) {
+    if (metaTarget) metaTarget.textContent = "Box-League-Daten sind derzeit nicht verfügbar.";
+    if (groupTarget) {
+      groupTarget.innerHTML = `<p class="empty">Direkt zu ${externalLink("https://app.squashlevels.com/box?boxid=6952", "SquashLevels")}.</p>`;
+    }
+    return;
+  }
+
+  const playerCount = (box.groups ?? []).reduce((sum, group) => sum + (group.standings?.length ?? 0), 0);
+  if (metaTarget) {
+    metaTarget.textContent = `${formatDate(box.box.start)} – ${formatDate(box.box.end)} · ${box.groups.length} Boxen · ${playerCount} Spieler:innen`;
+  }
+
+  if (groupTarget) {
+    groupTarget.innerHTML = (box.groups ?? [])
+      .map(
+        (group) => `<article class="box-card">
+          <h3>Box ${escapeHtml(group.number)}</h3>
+          <p class="box-dates">${formatDate(box.box.start)} – ${formatDate(box.box.end)}</p>
+          <div class="table-scroll">${boxStandingsTable(group.standings ?? [])}</div>
+          <h4>Ergebnisse</h4>
+          ${boxResults(group.matches ?? [])}
+        </article>`,
+      )
+      .join("");
+  }
+
+  if (updatedTarget) {
+    updatedTarget.innerHTML = box.updatedAt
+      ? `Stand: ${timestamp(box.updatedAt)} Uhr · ${externalLink(box.box.url, "Box bei SquashLevels öffnen")}`
+      : "";
+  }
+}
+
+async function main() {
+  const [site, league, box] = await Promise.all([
+    loadJson(DATA_PATHS.site),
+    loadJson(DATA_PATHS.league),
+    loadJson(DATA_PATHS.box),
+  ]);
+
+  applyFormLinks(site?.forms ?? {});
+  renderNews(site?.news ?? []);
+  renderLeague(league);
+  renderBox(box);
+}
+
+main().catch((error) => {
+  console.error(error);
+  const news = $("#news-list");
+  if (news) news.innerHTML = `<p class="empty">Die Seite konnte nicht vollständig geladen werden. Bitte später erneut versuchen.</p>`;
+});
