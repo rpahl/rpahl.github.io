@@ -167,6 +167,17 @@ p {
   color: var(--white);
 }
 
+.site-nav a.nav-cta {
+  background: #f2b84b;
+  color: #1d2b1b;
+  font-weight: 800;
+}
+
+.site-nav a.nav-cta:hover {
+  background: #ffc95e;
+  color: #1d2b1b;
+}
+
 .banner {
   background: var(--green-900);
   border-bottom: 1px solid rgb(15 61 36 / 18%);
