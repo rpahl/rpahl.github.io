@@ -5,6 +5,7 @@ const DATA_PATHS = {
   site: "data/site.json",
   league: "data/league.json",
   box: "data/boxleague.json",
+  draws: "data/boxleague-draws.json",
 };
 
 function escapeHtml(value) {
@@ -344,7 +345,85 @@ function boxResults(matches) {
     .join("")}</ul>`;
 }
 
-function renderBox(box) {
+function nameKey(name) {
+  return String(name ?? "").normalize("NFC").trim().toLocaleLowerCase("de");
+}
+
+function pairKey(a, b) {
+  return [nameKey(a), nameKey(b)].sort().join("|");
+}
+
+function resultForPair(matches, a, b) {
+  const key = pairKey(a, b);
+  return (matches ?? []).find((match) => pairKey(match.home, match.away) === key) ?? null;
+}
+
+function pairScore(result, a, b) {
+  if (!result || result.homeSets == null || result.awaySets == null) return null;
+  return nameKey(result.home) === nameKey(a)
+    ? `${result.homeSets}:${result.awaySets}`
+    : `${result.awaySets}:${result.homeSets}`;
+}
+
+function boxPairTable(matches, draw, label) {
+  const rows = [];
+
+  for (const [a, b] of draw.pairs ?? []) {
+    const score = pairScore(resultForPair(matches, a, b), a, b);
+    rows.push(`<tr>
+      <td>${escapeHtml(a)} – ${escapeHtml(b)}</td>
+      <td class="num">${score ? `<strong>${escapeHtml(score)}</strong>` : '<span class="pair-open">offen</span>'}</td>
+    </tr>`);
+  }
+
+  for (const name of draw.byes ?? []) {
+    rows.push(`<tr>
+      <td>Freilos: ${escapeHtml(name)}</td>
+      <td class="num">–</td>
+    </tr>`);
+  }
+
+  if (rows.length === 0) return `<p class="empty">Keine Paarungen in dieser Runde.</p>`;
+  return `<table class="box-pairs" aria-label="${escapeHtml(label)}"><tbody>${rows.join("")}</tbody></table>`;
+}
+
+function renderBoxPairings(group, box, draws) {
+  if (!draws || String(draws.cycle?.id) !== `${box.box?.id}:${box.box?.start}`) return null;
+
+  const rounds = (draws.rounds ?? [])
+    .map((round) => ({
+      ...round,
+      draw: (round.boxes ?? []).find((entry) => String(entry.number) === String(group.number)),
+    }))
+    .filter((round) => round.draw);
+  if (rounds.length === 0) return null;
+
+  const today = todayIso();
+  const current = rounds.find((round) => round.start <= today && today <= round.end) ?? rounds[rounds.length - 1];
+  const earlier = rounds.filter((round) => round !== current).reverse();
+
+  const heading = `<h4>Paarungen · Runde ${escapeHtml(current.index + 1)}</h4>
+    <p class="box-dates">${formatDate(current.start)} – ${formatDate(current.end)}</p>
+    ${boxPairTable(group.matches ?? [], current.draw, `Paarungen Box ${group.number}, Runde ${current.index + 1}`)}`;
+
+  const earlierHtml = earlier.length
+    ? `<details class="box-rounds">
+        <summary>Frühere Paarungen</summary>
+        ${earlier
+          .map(
+            (round) => `<div class="box-round">
+              <p class="box-round-title">Runde ${escapeHtml(round.index + 1)} · ${formatDate(round.start)} – ${formatDate(round.end)}</p>
+              ${boxPairTable(group.matches ?? [], round.draw, `Paarungen Box ${group.number}, Runde ${round.index + 1}`)}
+            </div>`,
+          )
+          .join("")}
+      </details>`
+    : "";
+
+  return `${heading}${earlierHtml}`;
+}
+
+function renderBox(box, draws) {
   const metaTarget = $("#box-meta");
   const groupTarget = $("#box-groups");
   const updatedTarget = $("#box-updated");
@@ -364,15 +443,15 @@ function renderBox(box) {
 
   if (groupTarget) {
     groupTarget.innerHTML = (box.groups ?? [])
-      .map(
-        (group) => `<article class="box-card">
+      .map((group) => {
+        const pairings = renderBoxPairings(group, box, draws);
+        return `<article class="box-card">
           <h3>Box ${escapeHtml(group.number)}</h3>
           <p class="box-dates">${formatDate(box.box.start)} – ${formatDate(box.box.end)}</p>
           <div class="table-scroll">${boxStandingsTable(group.standings ?? [])}</div>
-          <h4>Ergebnisse</h4>
-          ${boxResults(group.matches ?? [])}
-        </article>`,
-      )
+          ${pairings ?? `<h4>Ergebnisse</h4>${boxResults(group.matches ?? [])}`}
+        </article>`;
+      })
       .join("");
   }
 
@@ -384,16 +463,17 @@ function renderBox(box) {
 }
 
 async function main() {
-  const [site, league, box] = await Promise.all([
+  const [site, league, box, draws] = await Promise.all([
     loadJson(DATA_PATHS.site),
     loadJson(DATA_PATHS.league),
     loadJson(DATA_PATHS.box),
+    loadJson(DATA_PATHS.draws),
   ]);
 
   applyFormLinks(site?.forms ?? {});
   renderNews(site?.news ?? []);
   renderLeague(league);
-  renderBox(box);
+  renderBox(box, draws);
 }
 
 initNavSpy();

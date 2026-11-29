@@ -627,6 +627,54 @@ tbody tr.is-home:hover td {
   margin-top: .25rem;
 }
 
+.box-pairs {
+  margin: 0;
+  white-space: normal;
+}
+
+.box-pairs td {
+  padding: .35rem 0;
+  border-bottom: 1px dashed var(--line);
+  vertical-align: top;
+}
+
+.box-pairs tr:last-child td {
+  border-bottom: 0;
+}
+
+.box-pairs strong {
+  color: var(--green-800);
+}
+
+.pair-open {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.box-rounds {
+  margin-top: .8rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--line);
+}
+
+.box-rounds summary {
+  cursor: pointer;
+  color: var(--green-800);
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.box-round + .box-round {
+  margin-top: .8rem;
+}
+
+.box-round-title {
+  margin: .7rem 0 .2rem;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
 .verein-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(260px, .7fr);
