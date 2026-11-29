@@ -407,6 +407,11 @@ p {
   font-size: .9rem;
 }
 
+.team-card .next.is-home {
+  background: var(--green-100);
+  box-shadow: inset 3px 0 0 var(--green-700);
+}
+
 .team-card .next span {
   display: block;
   color: var(--muted);
@@ -542,6 +547,18 @@ tbody tr:hover {
 .own-row td {
   background: #eef7ea;
   font-weight: 700;
+}
+
+tbody tr.is-home td {
+  background: var(--green-100);
+}
+
+tbody tr.is-home td:first-child {
+  box-shadow: inset 3px 0 0 var(--green-700);
+}
+
+tbody tr.is-home:hover td {
+  background: #dcebd8;
 }
 
 .updated {

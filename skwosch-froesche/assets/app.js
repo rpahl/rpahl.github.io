@@ -182,6 +182,11 @@ function resultBadge(match) {
   return `<span class="badge badge-draw">Remis</span>`;
 }
 
+function isHomeMatch(match) {
+  if (match.home) return /^Skwosch-Frösche Marburg\b/i.test(match.home);
+  return Boolean(match.isHome);
+}
+
 function renderTeamCard(team) {
   const ownRow = (team.standings ?? []).find((row) => row.own);
   const position = ownRow ? `<span class="position" title="Tabellenplatz">${escapeHtml(ownRow.pos)}.</span>` : "";
@@ -192,8 +197,9 @@ function renderTeamCard(team) {
     .filter((match) => match.played)
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
 
+  const nextIsHome = next ? isHomeMatch(next) : false;
   const nextHtml = next
-    ? `<p class="next"><span>Nächster Spieltag</span>${formatDate(next.date)}${next.time ? `, ${escapeHtml(next.time)} Uhr` : ""}<br>${escapeHtml(next.home)} – ${escapeHtml(next.away)}</p>`
+    ? `<p class="next${nextIsHome ? " is-home" : ""}"${nextIsHome ? ' title="Heimspiel"' : ""}><span>Nächster Spieltag</span>${formatDate(next.date)}${next.time ? `, ${escapeHtml(next.time)} Uhr` : ""}<br>${escapeHtml(next.home)} – ${escapeHtml(next.away)}</p>`
     : `<p class="next"><span>Nächster Spieltag</span>Kein weiterer Termin veröffentlicht.</p>`;
 
   const lastHtml = last
@@ -223,7 +229,7 @@ function renderTeamCard(team) {
   </article>`;
 }
 
-function matchRows(matches) {
+function matchRows(matches, options = {}) {
   return matches
     .map((match) => {
       const score = match.played
@@ -231,7 +237,8 @@ function matchRows(matches) {
         : match.status
           ? escapeHtml(match.status)
           : "–";
-      return `<tr>
+      const home = options.highlightHome && isHomeMatch(match);
+      return `<tr${home ? ' class="is-home" title="Heimspiel"' : ""}>
         <td>${formatShortDate(match.date)}${match.time ? `<br><small>${escapeHtml(match.time)}</small>` : ""}</td>
         <td><span class="opponent">${escapeHtml(match.home)}</span><br><span class="opponent">${escapeHtml(match.away)}</span></td>
         <td class="num">${score}</td>
@@ -250,7 +257,7 @@ function renderMatchTable(target, matches, options) {
   }
   target.innerHTML = `<table aria-label="${escapeHtml(options.label)}">
     <thead><tr><th>Datum</th><th>Begegnung</th><th class="num">Erg.</th><th></th><th></th></tr></thead>
-    <tbody>${matchRows(matches)}</tbody>
+    <tbody>${matchRows(matches, options)}</tbody>
   </table>`;
 }
 
@@ -297,6 +304,7 @@ function renderLeague(league) {
   renderMatchTable(upcomingTarget, upcoming, {
     label: "Kommende Spieltage",
     empty: "Keine weiteren Spieltermine veröffentlicht.",
+    highlightHome: true,
   });
   renderMatchTable(resultsTarget, results, {
     label: "Letzte Ergebnisse",
