@@ -179,80 +179,6 @@
   font-weight: 900;
 }
 
-.os-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.os-steps li {
-  padding: 1.3rem;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-.os-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  background: var(--green-800);
-  color: var(--white);
-  border-radius: 50%;
-  font-weight: 900;
-}
-
-.os-steps h3 {
-  margin: .7rem 0 .35rem;
-}
-
-.os-steps p {
-  margin: 0;
-  color: var(--muted);
-  font-size: .94rem;
-}
-
-.os-inline-cta {
-  margin: 1.4rem 0 0;
-  font-weight: 600;
-}
-
-.os-reasons {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .8rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.os-reasons li {
-  display: grid;
-  grid-template-columns: 2rem 1fr;
-  gap: .75rem;
-  padding: 1rem;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.os-reasons h3 {
-  margin: 0 0 .15rem;
-  font-size: 1rem;
-}
-
-.os-reasons p {
-  margin: 0;
-  color: var(--muted);
-  font-size: .9rem;
-}
-
 .os-faq-layout {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -398,9 +324,7 @@
 }
 
 @media (max-width: 760px) {
-  .os-feature-grid,
-  .os-steps,
-  .os-reasons {
+  .os-feature-grid {
     grid-template-columns: 1fr;
   }
 
