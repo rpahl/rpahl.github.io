@@ -118,7 +118,7 @@ function initNavSpy() {
       active = items[items.length - 1];
     }
 
-    setActive(active?.link ?? items[0].link);
+    setActive(active?.link ?? null);
   };
 
   const requestUpdate = () => {
