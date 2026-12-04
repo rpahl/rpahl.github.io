@@ -53,6 +53,15 @@
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
 }
 
+.os-hero .lead a {
+  color: var(--white);
+  text-decoration-color: rgb(255 255 255 / 65%);
+}
+
+.os-hero .lead a:hover {
+  color: var(--white);
+}
+
 .os-actions {
   display: flex;
   flex-wrap: wrap;

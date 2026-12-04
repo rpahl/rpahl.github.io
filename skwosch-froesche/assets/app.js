@@ -17,6 +17,13 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
+function linkMoveSportwelt(value) {
+  return escapeHtml(value).replaceAll(
+    "MOVE-Sportwelt",
+    '<a href="https://movesportwelt.de/" rel="noopener">MOVE-Sportwelt</a>',
+  );
+}
+
 function formatDate(iso) {
   if (!iso) return "";
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
@@ -149,7 +156,7 @@ function renderNews(news = []) {
       (item) => `<article class="news-card">
         <time datetime="${escapeHtml(item.date)}">${formatDate(item.date)}</time>
         <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.text)}</p>
+        <p>${linkMoveSportwelt(item.text)}</p>
         ${item.url ? externalLink(item.url, "Mehr erfahren →") : ""}
       </article>`,
     )
