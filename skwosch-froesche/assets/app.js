@@ -471,6 +471,11 @@ async function main() {
   renderNews(site?.news ?? []);
   renderLeague(league);
   renderBox(box, draws);
+
+  if (window.location.hash) {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (target) window.requestAnimationFrame(() => target.scrollIntoView());
+  }
 }
 
 initNavSpy();
